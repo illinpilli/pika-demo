@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>백로그 — 글로벌 커뮤니티</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      background: #fff;
+      color: #111;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 52px 32px 80px;
+    }
+
+    /* Header */
+    .header {
+      margin-bottom: 32px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #111;
+    }
+
+    .header-sub {
+      font-size: 15px;
+      color: #999;
+      margin-top: 3px;
+    }
+
+    .progress-text {
+      font-size: 15px;
+      color: #999;
+      white-space: nowrap;
+    }
+
+    .progress-text strong {
+      color: #111;
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      height: 3px;
+      background: #eee;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #111;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    /* Tabs */
+    .tabs-wrap {
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 10;
+      margin: 0 -32px;
+      padding: 0 32px;
+      border-bottom: 1px solid #eee;
+      margin-bottom: 36px;
+    }
+
+    .tabs {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      flex-shrink: 0;
+      padding: 13px 14px 11px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #aaa;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+      user-select: none;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tab:hover { color: #555; }
+    .tab.active { color: #111; border-bottom-color: #111; }
+
+    .tab .tab-count {
+      font-size: 11px;
+      font-weight: 600;
+      background: #f0f0f0;
+      color: #999;
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+
+    .tab.active .tab-count {
+      background: #111;
+      color: #fff;
+    }
+
+    /* Section */
+    .section { margin-bottom: 36px; }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #bbb;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eee;
+      margin-bottom: 2px;
+    }
+
+    /* Issue */
+    .issue {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 8px;
+      border-bottom: 1px solid #f3f3f3;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background 0.1s;
+    }
+
+    .issue:hover { background: #fafafa; }
+
+    .issue-checkbox {
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid #ddd;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      transition: all 0.15s;
+    }
+
+    .issue.done .issue-checkbox {
+      background: #111;
+      border-color: #111;
+    }
+
+    .check-svg { display: none; }
+    .issue.done .check-svg { display: block; }
+
+    .issue-body { flex: 1; min-width: 0; }
+
+    .issue-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .issue-title {
+      font-size: 16px;
+      color: #111;
+      line-height: 1.45;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .issue.done .issue-title {
+      color: #ccc;
+      text-decoration: line-through;
+      text-decoration-color: #ddd;
+    }
+
+    .issue-memo {
+      font-size: 13.5px;
+      color: #bbb;
+      margin-top: 3px;
+    }
+
+    .issue.done .issue-memo { color: #ddd; }
+
+    .badges {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-done   { background: #f0faf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .badge-todo   { background: #f5f5f5; color: #666;    border: 1px solid #e0e0e0; }
+    .badge-p00    { background: #fff1f1; color: #dc2626; border: 1px solid #fca5a5; }
+    .badge-p01    { background: #fffbeb; color: #a16207; border: 1px solid #fde68a; }
+
+    /* Reset */
+    .reset-btn {
+      margin-top: 48px;
+      font-size: 13px;
+      color: #ccc;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .reset-btn:hover { color: #888; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h1>커뮤니티 백로그</h1>
+        <div class="header-sub">글로벌 커뮤니티 재설계 · 25.S2</div>
+      </div>
+      <div class="progress-text" id="progress-text"></div>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <div class="tabs-wrap">
+    <div class="tabs" id="tabs"></div>
+  </div>
+
+  <div id="list"></div>
+  <button class="reset-btn" onclick="resetAll()">전체 초기화</button>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'community-backlog-v1';
+
+const SECTIONS = [
+  {
+    label: '전체 공통',
+    items: [
+      { id: 1,  phase: '00', title: '작성·수정 필수 API 실패 처리', memo: '피카 결정 필요. Carlos: 전 페이지 이동 / Annapo: snackbar 또는 popup 가능. 케이스 분류 및 UX 원칙 정의 → Foundation 팀 논의 여부 포함' },
+      { id: 2,  phase: '00', title: '로컬라이즈 등록 및 변경', memo: '번역 섹션 신규 생성 필요' },
+      { id: 3,  phase: '00', title: '리캡챠', memo: '화면 없음, 별도 설계 필요' },
+      { id: 4,  phase: '00', title: '삭제된 게시글 링크 접근', memo: '' },
+    ]
+  },
+  {
+    label: '게시글 작성',
+    items: [
+      { id: 5,  phase: '00', title: 'Validation — 주제 미선택 상태에서 게시 시도', memo: 'WritePost-TitleError 화면 있음' },
+      { id: 6,  phase: '00', title: 'Validation — 글자수 초과 상태에서 게시 시도', memo: 'WritePost-ContentError 화면 있음' },
+      { id: 7,  phase: '00', title: '게시글 작성 완료 스낵바 출력', memo: '작성 완료 후 스낵바 화면 없음, 신규 정의 필요' },
+      { id: 8,  phase: '00', title: '이미지 업로드 실패 시 화면', memo: '관련 화면 없음, 신규 정의 필요' },
+    ]
+  },
+  {
+    label: '게시글 수정',
+    items: [
+      { id: 9,  phase: '00', title: '본인 댓글만 있는 경우 수정 여부', memo: '수정 불가 방향 확정. EditPost-EditNotAllowed 화면 있음' },
+      { id: 38, phase: '00', title: '게시글 수정 API — categoryId 변경 미지원', memo: 'API request body에 id, photoUrls, content만 존재. categoryId 추가 및 서버 반영, Swagger 업데이트 필요' },
+      { id: 39, phase: '00', title: '게시글 수정 API — 사진 순서 변경 처리 방식', memo: '배열 index 기준 처리인지 별도 order 필드 여부 서버 확인 필요' },
+    ]
+  },
+  {
+    label: '게시글 모듈',
+    items: [
+      { id: 10, phase: '00', title: '좋아요·댓글 없을 때 게시글 모듈', memo: '해당 상태 모듈 정의 없음, 신규 설계 필요' },
+    ]
+  },
+  {
+    label: '게시글 상세',
+    items: [
+      { id: 11, phase: '00', title: '댓글 없을 때 empty case', memo: 'CommentSheet 계열에 명시적 empty case 없음' },
+    ]
+  },
+  {
+    label: '댓글',
+    items: [
+      { id: 12, phase: '00', title: '댓글 아이콘 클릭 시 댓글 영역 포커스 처리', memo: '인터랙션 명세 추가 필요' },
+      { id: 13, phase: '00', title: '삭제된 댓글 노출 여부', memo: '미노출 확정 (disagree & commit). 어뷰징 댓글 60~80%로 인한 UX 이슈 → 전체 미노출' },
+      { id: 14, phase: '00', title: '댓글 정렬 기능 다시 살리기', memo: 'CommentSheet 계열에 정렬 관련 화면 없음, 신규 설계 필요' },
+      { id: 15, phase: '00', title: '댓글 수정 화면 정의', memo: '수정 화면 없음, 신규 설계 필요' },
+    ]
+  },
+  {
+    label: '이미지 뷰어',
+    items: [
+      { id: 16, phase: '00', title: '더보기 버튼 제거', memo: 'ImageViewer 화면에서 수정 필요' },
+    ]
+  },
+  {
+    label: '신고·차단',
+    items: [
+      { id: 17, phase: '00', title: '유저 차단 항목 제거', memo: 'OtherPostDetail-MoreMenu, OtherPostDetail-MoreMenu-Saved 화면 수정 필요' },
+    ]
+  },
+  {
+    label: '의사 배지',
+    items: [
+      { id: 18, phase: '00', title: '의사 배지 아이콘', memo: '아이콘 방향 논의 필요, 결정 후 반영' },
+    ]
+  },
+  {
+    label: 'FAB',
+    items: [
+      { id: 19, phase: '00', title: '플러스 버튼 애니메이션 (뒹구르르)', memo: 'HomeScreen-FAB-Minimal 있음. 프로토타입/인터랙션 정의 필요' },
+    ]
+  },
+  {
+    label: '프로필',
+    items: [
+      { id: 20, phase: '00', title: '탈퇴한 유저 프로필 접근', memo: '' },
+      { id: 21, phase: '00', title: '각 탭 empty case — 작성한 글', memo: '신규 설계 필요' },
+      { id: 22, phase: '00', title: '각 탭 empty case — 작성한 댓글', memo: '신규 설계 필요' },
+      { id: 23, phase: '00', title: '각 탭 empty case — 좋아요한 글', memo: '신규 설계 필요' },
+      { id: 24, phase: '00', title: '각 탭 empty case — 저장한 글', memo: '신규 설계 필요' },
+      { id: 25, phase: '00', title: '각 탭 empty case — 작성한 후기', memo: '신규 설계 필요' },
+      { id: 26, phase: '00', title: '각 탭 empty case — 작성한 후기 댓글', memo: '신규 설계 필요' },
+      { id: 27, phase: '00', title: '각 탭 empty case — 저장한 후기', memo: '신규 설계 필요' },
+      { id: 28, phase: '00', title: '프로필 편집 화면 설계', memo: '관련 화면 없음, 전체 신규 설계 필요' },
+      { id: 29, phase: '00', title: '아바타 싱크 처리', memo: '처리 방식 정의 후 반영 범위 파악' },
+    ]
+  },
+  {
+    label: '홈',
+    items: [
+      { id: 30, phase: '00', title: '정렬 항상 노출 여부 결정', memo: 'HomeScreen-ChangeSort 있음. 노출 방식 확정 후 수정' },
+      { id: 31, phase: '00', title: 'Top Navi 올라가는 동작 수정 (살짝만 올려도 나오게)', memo: '인터랙션 조건 확정 및 프로토타입 정의 필요' },
+      { id: 32, phase: '00', title: '왼쪽 패딩 없음 이슈', memo: 'HomeScreen 계열 수정 필요' },
+      { id: 40, phase: '01', title: '커뮤니티 홈 최근 N일 조회수', memo: '일정에서 제외. 조회수 기본 집계는 포함, N일 단위 집계만 제외. 후속 배포 시 재포함 여부 결정' },
+    ]
+  },
+  {
+    label: '다이렉트 메시지',
+    items: [
+      { id: 33, phase: '00', title: '최초 메시지 전송 플로우', memo: '블로킹 상태. 외부 의존성 해소 후 착수' },
+      { id: 34, phase: '00', title: '사진 최대 N개 전송', memo: 'N값 미정. 확정 후 화면 반영' },
+      { id: 35, phase: '00', title: '사진 N개 초과 시 전송 불가', memo: 'N값 미정. 확정 후 처리 화면 설계' },
+      { id: 41, phase: '01', title: 'DM 이미지 다중 첨부 (그리드뷰)', memo: 'Firebase 데이터 구조 변경 시 하위버전 호환 이슈. 안드/iOS 동시 배포 조율 필요. Annapo 제안: imageList 신규 필드 + 기존 image에는 [0] 매핑' },
+    ]
+  },
+  {
+    label: '검색',
+    items: [
+      { id: 36, phase: '00', title: '검색 결과 없음 empty case', memo: 'CommunitySearch-Result 화면 있음' },
+      { id: 42, phase: '01', title: '커뮤니티 내부 검색 화면', memo: '1차 재구축에서 스펙아웃. 검색 스쿼드 대응 4월 이후. Carlos 아이디어(커뮤니티 탭 필터링)는 아이디어 수준' },
+    ]
+  },
+  {
+    label: '메시지 (중국)',
+    items: [
+      { id: 37, phase: '00', title: '중국 진입 시 미노출 플로우 추가 (팝업 출력)', memo: '관련 화면 없음, 신규 플로우 설계 필요' },
+    ]
+  },
+  {
+    label: 'API / 서버',
+    items: [
+      { id: 43, phase: '00', title: 'Braze Event 담당자 확정 및 구현 범위 정의', memo: 'Noah 추정 담당. 구현 범위 및 일정 정의 필요. Amplitude 이벤트와 역할 구분 정리도 포함' },
+      { id: 44, phase: '00', title: '딥링크 스펙 문서화 및 안드 카테고리 딥링크 처리', memo: '안드 카테고리 딥링크(hbeauty://document?categoryId={id}) 미정의 상태. Carlos TODO 미완료' },
+      { id: 45, phase: '01', title: '커뮤니티 홈 API — 커서 페이지 조회 전환', memo: 'Noah가 다듬는 중. Izzy: 급하지 않다. 현재 기존 페이징 API로 적용 중 추정' },
+    ]
+  },
+  {
+    label: '데이터 & 이벤트',
+    items: [
+      { id: 46, phase: '00', title: '앰플리튜드 이벤트 로그 용어 정의 최종화', memo: 'Rue가 7개 카테고리 정의 후 Carlos 검토 요청. 확정 후 이벤트 로그 전체 문서 업데이트 필요' },
+      { id: 47, phase: '00', title: 'Feature Toggle 키 이름 확정 (ft_legacy_community_disabled)', memo: 'Izzy dev 환경 테스트 완료. Carlos 공식 확정 미완료. 로컬라이즈 반영 완료 여부도 확인 필요' },
+      { id: 48, phase: '00', title: '카테고리 DB값 vs 앱 UI 이름 매핑 확인', memo: 'DB value "시술/수술 질문" ≠ 앱 UI "시술/수술 전 질문". iOS/Android 클라이언트 코드에서 매핑 확인 및 전체 목록 문서화 필요' },
+    ]
+  },
+  {
+    label: '디자인 시스템',
+    items: [
+      { id: 49, phase: '01', title: 'disabled/enabled 버튼 UX 패턴 통일', memo: '서비스 전반에서 패턴 일관성 필요. Pika: 챕터에서 이야기해볼게요. 진행 여부 미확인' },
+    ]
+  },
+  {
+    label: '스펙아웃 & 재검토',
+    items: [
+      { id: 50, phase: '01', title: '커뮤니티 작성/수정 임시저장', memo: '스펙 제외 확정. 피그마 민트색 박스 처리. 후속 UX 개선 사이클 시 재개 논의' },
+      { id: 51, phase: '01', title: '삭제된 댓글 표시 정책 재검토', memo: '현재는 미노출로 확정. 재검토 시 삭제 주체 구분 API 지원 여부, 삭제 사유 카테고리 정의 필요. Pika 제안: 사유 명시(홍보성 목적 등) + 본인 삭제는 미노출' },
+      { id: 52, phase: '01', title: '카테고리 삭제 케이스 처리 정책', memo: '슈드민 카테고리 삭제 기능 개발 착수 전 정책 선정의 필요. migration 대상 지정 필수 validation 구현 예정 (Carlos)' },
+      { id: 53, phase: '01', title: '검색결과 커뮤니티탭 하위호환 대응', memo: '03-04 결론: 추가 액션 없음. 구버전 DB 동기화 미완 감안하고 진행. 업데이트 유도 방향 운영/영업 사전 협의 (Carlos 담당)' },
+      { id: 54, phase: '01', title: '후속 배포 항목 리스트업 미팅', memo: '누적 항목: DM 그리드뷰, 임시저장, N일 조회수, 삭제 댓글 사유 명시, 카테고리 삭제 migration. Pika: "후속 배포할거 개많음, 이거 리스트업 언제하지.."' },
+    ]
+  },
+];
+
+const STORAGE_KEY_STORE = 'community-backlog-v1';
+let state = {};
+let activeTab = '__all__';
+
+function load() {
+  try { state = JSON.parse(localStorage.getItem(STORAGE_KEY_STORE) || '{}'); } catch(e) {}
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY_STORE, JSON.stringify(state));
+}
+
+function toggle(id) {
+  state[id] = !state[id];
+  save();
+  render();
+}
+
+function resetAll() {
+  if (!confirm('모든 체크를 초기화할까요?')) return;
+  state = {};
+  save();
+  render();
+}
+
+function setTab(key) {
+  activeTab = key;
+  render();
+}
+
+function renderTabs() {
+  const total = SECTIONS.reduce((a, s) => a + s.items.length, 0);
+  const totalDone = Object.values(state).filter(Boolean).length;
+  const tabsEl = document.getElementById('tabs');
+
+  const allTab = `<div class="tab ${activeTab === '__all__' ? 'active' : ''}" onclick="setTab('__all__')">
+    전체 <span class="tab-count">${totalDone}/${total}</span>
+  </div>`;
+
+  const sectionTabs = SECTIONS.map(sec => {
+    const done = sec.items.filter(i => !!state[i.id]).length;
+    return `<div class="tab ${activeTab === sec.label ? 'active' : ''}" onclick="setTab('${sec.label.replace(/'/g, "\\'")}')">
+      ${sec.label} <span class="tab-count">${done}/${sec.items.length}</span>
+    </div>`;
+  }).join('');
+
+  tabsEl.innerHTML = allTab + sectionTabs;
+}
+
+function render() {
+  const total = SECTIONS.reduce((a, s) => a + s.items.length, 0);
+  const done = Object.values(state).filter(Boolean).length;
+
+  document.getElementById('progress-text').innerHTML =
+    `<strong>${done}</strong> / ${total} 완료`;
+  document.getElementById('progress-fill').style.width =
+    `${total ? (done / total) * 100 : 0}%`;
+
+  renderTabs();
+
+  const visibleSections = activeTab === '__all__'
+    ? SECTIONS
+    : SECTIONS.filter(s => s.label === activeTab);
+
+  document.getElementById('list').innerHTML = visibleSections.map(sec => `
+    <div class="section">
+      ${activeTab === '__all__' ? `<div class="section-title">${sec.label}</div>` : ''}
+      ${sec.items.map(item => {
+        const isDone = !!state[item.id];
+        return `<div class="issue ${isDone ? 'done' : ''}" onclick="toggle(${item.id})">
+          <div class="issue-checkbox">
+            <svg class="check-svg" width="10" height="7" viewBox="0 0 10 7" fill="none">
+              <path d="M1 3L3.8 6L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="issue-body">
+            <div class="issue-top">
+              <span class="issue-title">${item.title}</span>
+              <span class="badges">
+                <span class="badge badge-p${item.phase}">Phase ${item.phase}</span>
+                <span class="badge ${isDone ? 'badge-done' : 'badge-todo'}">${isDone ? 'Done' : 'To Do'}</span>
+              </span>
+            </div>
+            ${item.memo ? `<div class="issue-memo">${item.memo}</div>` : ''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `).join('');
+}
+
+load();
+render();
+</script>
+</body>
+</html>

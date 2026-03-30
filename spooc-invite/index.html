@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salt Pepper Olive Oil Lunch Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:           #fdfaed;
+      --hero-bg:      #fff3c7;
+      --ink:          #377204;
+      --ink-mid:      rgba(55, 114, 4, 0.60);
+      --rule:         #c9f3a1;
+      --hero-ink:     #28292b;
+    }
+
+    html, body {
+      background: var(--bg);
+      min-height: 100vh;
+    }
+
+    /* ── Page root (393px column) ── */
+    .page-root {
+      width: 100%;
+      max-width: 393px;
+      margin: 0 auto;
+      background: var(--bg);
+    }
+
+    /* ── Hero section ── */
+    .hero-section {
+      background: var(--hero-bg);
+      padding: 48px 0 48px;
+      transition: background-color 0.8s ease-in-out;
+    }
+
+    /* Crossfading hero image */
+    .hero-img-wrap {
+      position: relative;
+      width: 345px;
+      margin-left: 24px;
+      /* aspect-ratio matches heroThumbnail: 1198:1545 ≈ 345:445 */
+      aspect-ratio: 345 / 445;
+      overflow: hidden;
+    }
+    .hero-img-wrap img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out;
+    }
+    .hero-img-wrap img.active { opacity: 1; }
+
+    /* Hero text block */
+    .hero-text {
+      padding: 40px 24px 0;
+    }
+    /* *syn. 산뜻한 사람 — MaruBuri 16px, lh 20px */
+    .syn-hdg {
+      font-family: 'MaruBuriSemiBold', serif;
+      font-size: 16px;
+      line-height: 20px;
+      letter-spacing: -0.04em;
+      color: var(--hero-ink);
+      margin-bottom: 24px;
+      transition: color 0.8s ease-in-out;
+    }
+    /* English tagline — Crimson Pro Medium 22px, lh 27.5px */
+    .tagline-en {
+      font-family: 'Crimson Pro', serif;
+      font-weight: 500;
+      font-size: 22px;
+      line-height: 27.5px;
+      letter-spacing: -0.04em;
+      color: var(--hero-ink);
+      margin-bottom: 24px;
+      transition: color 0.8s ease-in-out;
+    }
+    /* Korean tagline — MaruBuri 16px, lh 28.8px */
+    .tagline-ko {
+      font-family: 'MaruBuriSemiBold', serif;
+      font-size: 16px;
+      line-height: 28.8px;
+      letter-spacing: -0.04em;
+      color: var(--hero-ink);
+      transition: color 0.8s ease-in-out;
+    }
+
+    /* ── Content sections (Frame 23 / 25 / 32 / 33) ── */
+    section {
+      padding: 40px 0 40px;
+    }
+
+    /* Section images (no horizontal padding — full bleed) */
+    .sec-img { width: 100%; }
+    .sec-img img { display: block; object-fit: cover; }
+
+    /* Think: 213×204px, left */
+    .sec-img--think   img { width: 213px; height: 204px; }
+    /* Concept: 261×275px, right-aligned */
+    .sec-img--concept { display: flex; justify-content: flex-end; }
+    .sec-img--concept img { width: 261px; height: 275px; }
+    /* Club: 293×203px, left */
+    .sec-img--club    img { width: 293px; height: 203px; }
+    /* Program: 329×180px, 32px left indent */
+    .sec-img--program img { width: 329px; height: 180px; margin-left: 32px; }
+
+    /* Section body (24px horizontal padding) */
+    .sec-body {
+      padding: 0 24px;
+      margin-top: 16px; /* gap between image bottom and heading */
+    }
+
+    /* Section headings — Crimson Pro Medium 32px, lh 40px */
+    .sec-hdg {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-weight: 500;
+      font-size: 32px;
+      line-height: 40px;
+      letter-spacing: -1.28px;
+      color: var(--ink);
+    }
+    .sec-hdg--right { text-align: right; }
+
+    /* Sub-section headings — Crimson Pro Medium 22px, lh 27.5px */
+    .sub-hdg {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-weight: 500;
+      font-size: 22px;
+      line-height: 27.5px;
+      letter-spacing: -0.88px;
+      color: var(--ink);
+    }
+    .sub-hdg--right { text-align: right; }
+
+    /* Body paragraphs — MaruBuri SemiBold 16px, lh 28.8px */
+    p {
+      font-family: 'MaruBuriSemiBold', serif;
+      font-size: 16px;
+      line-height: 28.8px;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    p.r { text-align: right; }
+
+    /* Season title (": 꺼내놓기" etc.) — MaruBuri 16px, lh 23.2px */
+    .season-title {
+      font-family: 'MaruBuriSemiBold', serif;
+      font-size: 16px;
+      line-height: 23.2px;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+    }
+
+    /* Spacing utilities (Figma-exact values) */
+    .mt8  { margin-top:  8px; }
+    .mt16 { margin-top: 16px; }
+    .mt20 { margin-top: 20px; }
+    .mt24 { margin-top: 24px; }
+    .mt40 { margin-top: 40px; }
+
+    /* ── Closing (Please join us) ── */
+    .closing-section {
+      padding: 48px 24px 48px;
+      text-align: center;
+    }
+    .closing-hdg {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-weight: 500;
+      font-size: 32px;
+      line-height: 40px;
+      letter-spacing: -1.28px;
+      color: var(--ink);
+    }
+    .closing-caption {
+      font-family: 'MaruBuriSemiBold', serif;
+      font-size: 16px;
+      line-height: 28.8px;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      margin-top: 40px;
+      display: block;
+    }
+
+    @media print { body { background: #fff; } }
+  </style>
+</head>
+<body>
+<div class="page-root">
+
+  <!-- ── Hero section ── -->
+  <div class="hero-section">
+    <!-- Crossfading image (heroThumbnail01–04, synced with section scroll) -->
+    <div class="hero-img-wrap">
+      <img src="heroThumbnail01.png" class="active" data-hero="1" alt="">
+      <img src="heroThumbnail02.png" data-hero="2" alt="">
+      <img src="heroThumbnail03.png" data-hero="3" alt="">
+      <img src="heroThumbnail04.png" data-hero="4" alt="">
+    </div>
+    <div class="hero-text">
+      <p class="syn-hdg">*syn. 산뜻한 사람</p>
+      <p class="tagline-en">
+        Crisp, light &amp; essential people.<br>
+        Those who go with everything, and are enough on their own.
+      </p>
+      <p class="tagline-ko">
+        산뜻하고 가볍고 본질적인 사람들.<br>
+        어디에나 어울리면서도, 그 자체로 충분한.
+      </p>
+    </div>
+  </div>
+
+  <!-- ── Section 1: Think! ── -->
+  <section data-section="1">
+    <div class="sec-img sec-img--think">
+      <img src="image01.png" alt="">
+    </div>
+    <div class="sec-body">
+      <h2 class="sec-hdg">Think!</h2>
+      <p class="mt40">요즘 드는 생각이 있어요.</p>
+      <p class="mt24">AI가 빠르게 바꾸는 건 방법이에요.<br>
+      오늘 갈고닦은 것이 내일 무용해질 수 있고,<br>
+      오랫동안 쌓아온 것이 쉽게 가능해지는 시대예요.<br>
+      이 속도 앞에 많은 이들이 "유연해야 한다"고 말해요. 맞는 말이에요.<br>
+      근데 뭔가 부족해요.</p>
+      <p class="mt24">유연함은 형태적이예요.<br>
+      구부러질 수 있다는 것.<br>
+      근데 진짜 가까이 하고 싶은 사람,<br>
+      함께 일하고 싶은 사람은<br>
+      단순히 구부러지는 사람이 아니에요.</p>
+      <p class="mt24">그들한테는 공통된 질감이 있어요.<br>
+      <br>
+      푸릇하고, 가볍고, 청량하고,<br>
+      뭔가 새로운 걸 하고 있는데 억지스럽지 않아요.<br>
+      "요새 이거 재밌어서 해보고 있어"라고 말하면,<br>
+      그 말을 듣는 사람도 뭔가 하고 싶어져요.</p>
+      <p class="mt24">산뜻함이에요.</p>
+    </div>
+  </section>
+
+  <!-- ── Section 2: Crisp, light & essential ── -->
+  <section data-section="2">
+    <div class="sec-img sec-img--concept">
+      <img src="image02.png" alt="">
+    </div>
+    <div class="sec-body">
+      <h2 class="sec-hdg sec-hdg--right">Crisp, light &amp; essential</h2>
+      <p class="mt40 r">드레싱을 만든다고 상상해봐요.</p>
+      <p class="mt20 r">소금, 후추, 올리브유는<br>
+      어떤 재료가 들어와도 시너지를 내요.<br>
+      <br>
+      레몬이 들어오면 상큼해지고,<br>
+      허브가 들어오면 향긋해지고,<br>
+      발사믹이 들어오면 깊어져요.<br>
+      <br>
+      하지만, 그들 자체만으로도 훌륭한 드레싱이에요.</p>
+      <p class="mt20 r">산뜻한 사람은 '소금 후추 올리브유' 같아요.<br>
+      <br>
+      어떤 팀에 들어가도<br>
+      그 팀을 더 좋게 만들고,<br>
+      어떤 대화에 끼어도<br>
+      그 대화를 더 풍성하게 만들어요.</p>
+
+      <!-- Knows what doesn't change — LEFT -->
+      <div class="mt40">
+        <p class="sub-hdg">Knows what doesn't change.</p>
+        <p class="mt20">숙련도와 기술은 내일 무용해질 수 있어요.<br>
+        방법에는 가볍게 투자하고,<br>
+        본질에는 깊게 투자해요.</p>
+      </div>
+
+      <!-- Not afraid of lightness — RIGHT -->
+      <div class="mt40">
+        <p class="sub-hdg sub-hdg--right">Not afraid of lightness.</p>
+        <p class="mt20 r">"해보고 있는데 아직 잘 모르겠어"라고<br>
+        자연스럽게 말해요.<br>
+        정체성이 숙련도에 묶여있지 않아요.<br>
+        탐구하는 것에 정체성이 있어요.<br>
+        초보자의 자리에 앉는 것이 두렵지 않아요.</p>
+      </div>
+
+      <!-- Energy is contagious — RIGHT -->
+      <div class="mt40">
+        <p class="sub-hdg sub-hdg--right">Energy is contagious.</p>
+        <p class="mt20 r">산뜻한 사람 옆에 있으면 뭔가 하고 싶어져요.<br>
+        정보를 전달해서가 아니에요.<br>
+        즐기고 있다는 게 느껴지니까,<br>
+        나도 그것을 즐기고 싶어지는 거예요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Section 3: Lunch Club ── -->
+  <section data-section="3">
+    <div class="sec-img sec-img--club">
+      <img src="image03.png" alt="">
+    </div>
+    <div class="sec-body">
+      <h2 class="sec-hdg">Lunch Club</h2>
+      <p class="mt40">지금 각자의 자리에서<br>
+      사부작거리는 사람들이 있어요.</p>
+      <p class="mt24">현생의 비효율을 발견하면 AI로 해결해보고,<br>
+      새로운 게 나오면 써보고,<br>
+      재밌으면 주변에 공유하고.<br>
+      <br>
+      성과를 내려는 것도 아니고,<br>
+      인정받으려는 것도 아니에요.<br>
+      그냥 재밌어서 하는 거예요.</p>
+      <p class="mt24">근데 이 사람들이 서로 무엇을 하는지 잘 몰라요.</p>
+      <p class="mt24">Salt Pepper Olive Oil Lunch Club은<br>
+      그 연결을 만드는 자리예요.</p>
+    </div>
+  </section>
+
+  <!-- ── Section 4: How Does It Go? ── -->
+  <section data-section="4">
+    <div class="sec-img sec-img--program">
+      <img src="image04.png" alt="">
+    </div>
+    <div class="sec-body">
+      <h2 class="sec-hdg">How Does It Go?</h2>
+
+      <!-- Season 1 -->
+      <div class="mt40">
+        <p class="sub-hdg">Season 1</p>
+        <p class="season-title mt8">: 꺼내놓기</p>
+        <p class="mt20">판단 없이, 완성되지 않아도,<br>
+        지금 하고 있는 것을 꺼내놓는 자리예요.</p>
+        <p class="mt20">"요새 이거 해보고 있어"라고 말하면,<br>
+        "오, 좋다! 그거 이렇게 해봐도 좋겠다!"라고 말해요.<br>
+        <br>
+        그리고 그걸 들은 사람도 뭔가 하고 싶어져요.<br>
+        이 에너지의 전염이 이 자리의 핵심이에요.</p>
+        <p class="mt20">서로 자극받고 영감받는 것.</p>
+      </div>
+
+      <!-- Season 2 -->
+      <div class="mt40">
+        <p class="sub-hdg">Season 2</p>
+        <p class="season-title mt8">: 정규화하기</p>
+        <p class="mt20">쌓인 아이디어와 방법론들을 취합해요.<br>
+        개인의 발견을 팀의 언어로 번역하고,<br>
+        우리 조직에 맞는 솔루션으로 정규화해요.<br>
+        실험의 패턴을 결과로 바꾸는 과정이에요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Closing ── -->
+  <div class="closing-section">
+    <h2 class="closing-hdg">Please join us</h2>
+    <span class="closing-caption">산뜻한 사람들의 자리에 초대합니다.</span>
+  </div>
+
+</div>
+
+<script>
+  const heroImgs   = document.querySelectorAll('.hero-img-wrap img');
+  const sections   = document.querySelectorAll('section[data-section]');
+  const heroSection = document.querySelector('.hero-section');
+  const synHdg     = document.querySelector('.syn-hdg');
+  const taglineEn  = document.querySelector('.tagline-en');
+  const taglineKo  = document.querySelector('.tagline-ko');
+  let currentN = 1;
+
+  const heroTheme = {
+    1: { bg: '#fff3c7', ink: '#28292b' },
+    2: { bg: '#e2fbff', ink: '#013f4a' },
+    3: { bg: '#ffe8f3', ink: '#423c07' },
+    4: { bg: '#ecffea', ink: '#724e00' },
+  };
+
+  function setHero(n) {
+    currentN = Number(n);
+    heroImgs.forEach(img => img.classList.remove('active'));
+    const t = document.querySelector(`.hero-img-wrap img[data-hero="${currentN}"]`);
+    if (t) t.classList.add('active');
+
+    const theme = heroTheme[currentN];
+    heroSection.style.backgroundColor = theme.bg;
+    [synHdg, taglineEn, taglineKo].forEach(el => el.style.color = theme.ink);
+  }
+
+  // 섹션이 뷰포트 중앙 근처에 들어올 때 히어로 이미지 변경
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) setHero(e.target.dataset.section);
+    });
+  }, { threshold: 0.4 });
+
+  sections.forEach(s => obs.observe(s));
+
+  // 히어로 영역에 머물 때만 3초마다 순환 (currentN 기준으로 이어서)
+  setInterval(() => {
+    const anyVisible = [...sections].some(s => {
+      const r = s.getBoundingClientRect();
+      return r.top < window.innerHeight * 0.6 && r.bottom > window.innerHeight * 0.4;
+    });
+    if (!anyVisible) {
+      setHero((currentN % 4) + 1);
+    }
+  }, 3000);
+</script>
+</body>
+</html>

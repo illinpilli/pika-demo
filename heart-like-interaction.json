@@ -1,0 +1,268 @@
+{
+  "meta": {
+    "component": "LikeButton",
+    "figma_node": "2335-4359",
+    "version": "2025-S2",
+    "description": "좋아요 버튼 탭 시 ic_heart_outline → ic_heart_fill 마이크로 인터렉션",
+    "trigger_context": "community_review_card",
+    "author": "pika",
+    "icon_source": "cell-design / cell/system/ic_heart_outline (7329:187339), ic_heart_fill (7329:187460)"
+  },
+
+  "assets": {
+    "ic_heart_outline": {
+      "node_id": "7329:187339",
+      "viewBox": "0 0 20 17.9177",
+      "fill_default": "#3A444D",
+      "path": "M18 6.4039C18 6.18714 17.9924 5.96819 17.9785 5.74961C17.8234 3.31698 15.6585 1.55949 13.6387 2.11191C12.9352 2.30433 12.2385 2.82292 11.6758 3.37168C11.4047 3.63599 11.1857 3.88707 11.0352 4.0709C10.9604 4.16225 10.9032 4.23571 10.8662 4.28476C10.8479 4.30908 10.8343 4.32734 10.8262 4.33847C10.8221 4.34402 10.8197 4.34833 10.8184 4.35019L10.8174 4.35117V4.35019H10.8184C10.6316 4.61584 10.3267 4.77427 10.002 4.775C9.67719 4.77563 9.3725 4.618 9.18457 4.35312L9.17578 4.34238C9.16754 4.33114 9.15447 4.31234 9.13574 4.28769C9.09822 4.23829 9.0406 4.16382 8.96484 4.07187C8.81266 3.88718 8.59094 3.63582 8.31836 3.3707C7.75163 2.81951 7.05533 2.30175 6.36133 2.11191C4.34152 1.55948 2.17651 3.31698 2.02148 5.74961C2.00757 5.9682 2 6.18714 2 6.4039C2.00003 7.96121 2.95017 9.43723 3.97461 10.5143C4.92463 11.513 6.56522 12.9044 8.00488 14.0719C8.71739 14.6497 9.36888 15.1632 9.8418 15.5318C9.89686 15.5747 9.94998 15.6151 10 15.6539C10.05 15.6151 10.1031 15.5747 10.1582 15.5318C10.6311 15.1632 11.2826 14.6497 11.9951 14.0719C13.4348 12.9044 15.0754 11.513 16.0254 10.5143C17.0852 9.40001 18 7.96338 18 6.4039ZM20 6.4039C20 8.72805 18.6647 10.6409 17.4746 11.8922C16.4247 12.996 14.6901 14.4617 13.2549 15.6256C12.5301 16.2134 11.8688 16.7347 11.3887 17.109C11.1485 17.2962 10.9527 17.4473 10.8174 17.5514C10.75 17.6032 10.6971 17.643 10.6611 17.6705C10.6431 17.6843 10.6295 17.6956 10.6201 17.7027C10.6155 17.7062 10.6118 17.7087 10.6094 17.7105L10.6064 17.7125L10.6055 17.7135C10.2926 17.9513 9.87435 17.9815 9.53516 17.8033L9.39453 17.7135L9.39062 17.7105C9.38818 17.7087 9.38447 17.7062 9.37988 17.7027C9.3705 17.6956 9.35686 17.6843 9.33887 17.6705C9.30293 17.643 9.25003 17.6032 9.18262 17.5514C9.04728 17.4473 8.85154 17.2962 8.61133 17.109C8.13116 16.7347 7.46992 16.2134 6.74512 15.6256C5.30987 14.4617 3.57534 12.996 2.52539 11.8922C1.37575 10.6835 5.21222e-05 8.73022 0 6.4039C3.35926e-06 6.14107 0.00903487 5.87967 0.0253906 5.62265C0.238304 2.27986 3.32632 -0.791059 6.88867 0.1832C8.06965 0.506208 9.06089 1.30298 9.71289 1.93711C9.81381 2.03527 9.90844 2.13209 9.99707 2.22519C10.0849 2.13258 10.1792 2.03667 10.2793 1.93906C10.9309 1.30369 11.9223 0.508415 13.1113 0.1832C16.6737 -0.791044 19.7617 2.27989 19.9746 5.62265C19.991 5.87967 20 6.14106 20 6.4039Z"
+    },
+    "ic_heart_fill": {
+      "node_id": "7329:187460",
+      "viewBox": "0 0 20 17.9177",
+      "fill_default": "#F66336",
+      "path": "M20 6.4039C20 8.72805 18.6647 10.6409 17.4746 11.8922C16.4247 12.996 14.6901 14.4617 13.2549 15.6256C12.5301 16.2134 11.8688 16.7347 11.3887 17.109C11.1485 17.2962 10.9527 17.4473 10.8174 17.5514C10.75 17.6032 10.6971 17.643 10.6611 17.6705C10.6431 17.6843 10.6295 17.6956 10.6201 17.7027C10.6155 17.7062 10.6118 17.7087 10.6094 17.7105L10.6064 17.7125L10.6055 17.7135C10.2926 17.9513 9.87435 17.9815 9.53516 17.8033L9.39453 17.7135L9.39062 17.7105C9.38818 17.7087 9.38447 17.7062 9.37988 17.7027C9.3705 17.6956 9.35686 17.6843 9.33887 17.6705C9.30293 17.643 9.25003 17.6032 9.18262 17.5514C9.04728 17.4473 8.85154 17.2962 8.61133 17.109C8.13116 16.7347 7.46992 16.2134 6.74512 15.6256C5.30987 14.4617 3.57534 12.996 2.52539 11.8922C1.37575 10.6835 5.21222e-05 8.73022 0 6.4039C3.35926e-06 6.14107 0.00903487 5.87967 0.0253906 5.62265C0.238304 2.27986 3.32632 -0.791059 6.88867 0.1832C8.06965 0.506208 9.06089 1.30298 9.71289 1.93711C9.81381 2.03527 9.90844 2.13209 9.99707 2.22519C10.0849 2.13258 10.1792 2.03667 10.2793 1.93906C10.9309 1.30369 11.9223 0.508415 13.1113 0.1832C16.6737 -0.791044 19.7617 2.27989 19.9746 5.62265C19.991 5.87967 20 6.14106 20 6.4039Z"
+    }
+  },
+
+  "component_sizes": {
+    "MD": { "icon_px": 24, "font_size_px": 14, "gap_px": 2 },
+    "SM": { "icon_px": 20, "font_size_px": 13, "gap_px": 2 }
+  },
+
+  "component_states": {
+    "step01": {
+      "label": "Default (Not Liked)",
+      "description": "기본 상태 — ic_heart_outline 노출, 카운트 Regular weight",
+      "icon": {
+        "id": "ic_heart_outline",
+        "color": "#3A444D",
+        "scale": 1.0,
+        "opacity": 1.0
+      },
+      "count": {
+        "font_weight": "Medium",
+        "color": "#3A444D",
+        "example": "1,524"
+      }
+    },
+    "step04": {
+      "label": "Liked",
+      "description": "좋아요 상태 — ic_heart_fill 노출, 카운트 Semibold weight",
+      "icon": {
+        "id": "ic_heart_fill",
+        "color": "#F66336",
+        "scale": 1.0,
+        "opacity": 1.0
+      },
+      "count": {
+        "font_weight": "Semibold",
+        "color": "#3A444D",
+        "example": "1,525"
+      }
+    }
+  },
+
+  "trigger": {
+    "like": {
+      "type": "TAP",
+      "note": "버튼 탭 → step01에서 step04로 전환"
+    },
+    "unlike": {
+      "type": "TAP",
+      "note": "버튼 탭 → step04에서 step01로 전환"
+    }
+  },
+
+  "transition": {
+    "like": {
+      "total_duration_ms": 600,
+      "description": "step01 → step04 좋아요 탭 인터렉션",
+      "timeline": [
+        {
+          "at_ms": 0,
+          "target": "icon",
+          "property": "scale",
+          "from": 1.0,
+          "to": 0.85,
+          "duration_ms": 80,
+          "easing": "ease-in",
+          "note": "탭 압박감 — 아이콘이 살짝 눌리는 효과"
+        },
+        {
+          "at_ms": 80,
+          "target": "icon",
+          "property": "icon_id",
+          "from": "ic_heart_outline",
+          "to": "ic_heart_fill",
+          "duration_ms": 0,
+          "note": "outline → fill 즉시 전환 (scale 최소점에서 교체)"
+        },
+        {
+          "at_ms": 80,
+          "target": "icon",
+          "property": "color",
+          "from": "#3A444D",
+          "to": "#F66336",
+          "duration_ms": 120,
+          "easing": "ease-out",
+          "note": "neutral → brand orange 색상 전환"
+        },
+        {
+          "at_ms": 80,
+          "target": "icon",
+          "property": "scale",
+          "from": 0.85,
+          "to": 1.2,
+          "duration_ms": 200,
+          "easing": "cubic-bezier(0.34, 1.56, 0.64, 1.0)",
+          "note": "spring overshoot — 튀어오르는 효과"
+        },
+        {
+          "at_ms": 280,
+          "target": "icon",
+          "property": "scale",
+          "from": 1.2,
+          "to": 1.0,
+          "duration_ms": 180,
+          "easing": "ease-out",
+          "note": "최종 안착"
+        },
+        {
+          "at_ms": 80,
+          "target": "count_last_digit",
+          "property": "value",
+          "from": "N의 마지막 글자",
+          "to": "N+1의 마지막 글자",
+          "duration_ms": 220,
+          "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "animation_type": "slot_roll_up",
+          "note": "마지막 글자(1자)만 아래에서 위로 슬롯 롤업. 나머지 prefix는 즉시 교체(carry-over 대응)"
+        },
+        {
+          "at_ms": 80,
+          "target": "count",
+          "property": "font_weight",
+          "from": "Medium (500)",
+          "to": "Semibold (600)",
+          "applies_to": "전체 카운터 텍스트",
+          "duration_ms": 0,
+          "note": "icon 교체와 동시에 전체 텍스트 weight 변경. 슬롯 애니메이션 중에도 semibold로 표시"
+        },
+        {
+          "at_ms": 80,
+          "target": "burst_particles",
+          "property": "animation",
+          "duration_ms": 580,
+          "note": "하트 3개 순차 위로 뿅뿅뿅. icon 교체 직후 발동. 좌/중/우 살짝 퍼지며 수직 상승",
+          "particles": [
+            { "id": "p1", "ox_px": -7, "rise_px": -40, "size_px": 13, "delay_ms": 0   },
+            { "id": "p2", "ox_px":  1, "rise_px": -48, "size_px": 16, "delay_ms": 130 },
+            { "id": "p3", "ox_px":  8, "rise_px": -40, "size_px": 13, "delay_ms": 260 }
+          ],
+          "particle_animation": {
+            "keyframes": [
+              { "progress": 0.0,  "opacity": 0, "scale": 0.0,  "note": "등장 전" },
+              { "progress": 0.14, "opacity": 1, "scale": 1.3,  "note": "뿅 pop-in overshoot" },
+              { "progress": 0.28, "opacity": 1, "scale": 1.0,  "note": "안착" },
+              { "progress": 1.0,  "opacity": 0, "scale": 0.7,  "note": "위로 사라짐" }
+            ],
+            "path": "vertical_up with ox_px horizontal_offset",
+            "easing": "ease-out",
+            "icon": "ic_heart_fill",
+            "color": "#F66336"
+          }
+        }
+      ]
+    },
+
+    "unlike": {
+      "total_duration_ms": 280,
+      "description": "step04 → step01 좋아요 취소 인터렉션",
+      "timeline": [
+        {
+          "at_ms": 0,
+          "target": "icon",
+          "property": "scale",
+          "from": 1.0,
+          "to": 0.85,
+          "duration_ms": 80,
+          "easing": "ease-in",
+          "note": "탭 압박감"
+        },
+        {
+          "at_ms": 80,
+          "target": "icon",
+          "property": "icon_id",
+          "from": "ic_heart_fill",
+          "to": "ic_heart_outline",
+          "duration_ms": 0,
+          "note": "fill → outline 즉시 전환"
+        },
+        {
+          "at_ms": 80,
+          "target": "icon",
+          "property": "color",
+          "from": "#F66336",
+          "to": "#3A444D",
+          "duration_ms": 100,
+          "easing": "ease-out"
+        },
+        {
+          "at_ms": 80,
+          "target": "icon",
+          "property": "scale",
+          "from": 0.85,
+          "to": 1.0,
+          "duration_ms": 200,
+          "easing": "ease-out",
+          "note": "unlike는 overshoot 없이 자연스럽게 복원"
+        },
+        {
+          "at_ms": 80,
+          "target": "count",
+          "property": "value",
+          "from": "N+1",
+          "to": "N",
+          "duration_ms": 160,
+          "easing": "ease-out",
+          "animation_type": "slot_roll_down",
+          "note": "숫자가 위에서 아래로 내려옴"
+        },
+        {
+          "at_ms": 80,
+          "target": "count",
+          "property": "font_weight",
+          "from": "Semibold",
+          "to": "Medium",
+          "duration_ms": 0
+        }
+      ]
+    }
+  },
+
+  "figma_implementation_guide": {
+    "method": "SMART_ANIMATE",
+    "note": "Figma에서 구현 시 step01 / step04 variant 사이 Smart Animate 연결. spring overshoot는 easing curve를 Custom Bezier로 설정 (0.34, 1.56, 0.64, 1.0)",
+    "smart_animate_settings": {
+      "like_transition": {
+        "from_variant": "liked=false / step=01",
+        "to_variant": "liked=true / step=04",
+        "duration_ms": 460,
+        "easing": "Spring(1, 0.3)",
+        "note": "Figma의 Spring easing 사용 시 별도 중간 variant 불필요"
+      },
+      "unlike_transition": {
+        "from_variant": "liked=true / step=04",
+        "to_variant": "liked=false / step=01",
+        "duration_ms": 200,
+        "easing": "ease-out"
+      }
+    },
+    "burst_particle_note": "파티클 버스트는 Figma Smart Animate로 표현 불가. 프로토타입 전용 After Effects/Rive 애니메이션으로 별도 제작 권장"
+  },
+
+  "prototype_reference": {
+    "html_demo": "demo/heart-like/index.html",
+    "note": "기존 HTML 프로토타입(Trash)을 기반으로 ic_heart_outline/fill 실제 path 적용 필요"
+  }
+}

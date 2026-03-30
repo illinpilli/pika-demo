@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LikeButton — Heart Micro Interaction</title>
+    <style>
+      /* ── Cell Motion Tokens (Figma: 3117-468) ──────────────────────────── */
+      :root {
+        /* Duration */
+        --motion-short1:  50ms;   /* cell.semantic.motion.duration.short1  */
+        --motion-short2:  100ms;  /* cell.semantic.motion.duration.short2  */
+        --motion-short3:  150ms;  /* cell.semantic.motion.duration.short3  */
+        --motion-medium1: 300ms;  /* cell.semantic.motion.duration.medium1 */
+        --motion-medium2: 500ms;  /* cell.semantic.motion.duration.medium2 */
+        --motion-long1:   700ms;  /* cell.semantic.motion.duration.long1   */
+
+        /* Easing */
+        --easing-linear:       cubic-bezier(0, 0, 1, 1);      /* cell.semantic.motion.easing.linear        */
+        --easing-standard:     cubic-bezier(0.3, 0, 0, 1);    /* cell.semantic.motion.easing.standard      */
+        --easing-bounce:       cubic-bezier(0.2, 0, 0, 1.25); /* cell.semantic.motion.easing.bounce        */
+        --easing-enter-quick:  cubic-bezier(0, 0, 0, 1);      /* cell.semantic.motion.easing.enter.quick   */
+        --easing-exit-quick:   cubic-bezier(1, 0, 1, 1);      /* cell.semantic.motion.easing.exit.quick    */
+        --easing-enter-subtle: cubic-bezier(0, 0, 0.7, 1);    /* cell.semantic.motion.easing.enter.subtle  */
+        --easing-exit-subtle:  cubic-bezier(0.3, 0, 1, 1);    /* cell.semantic.motion.easing.exit.subtle   */
+        --easing-continuous:   cubic-bezier(0.3, 0, 0.7, 1);  /* cell.semantic.motion.easing.continuous    */
+
+        /* Distance (cell.base.dimension.scale) */
+        --distance-short:     8px;  /* cell.semantic.motion.distance.short     = scale.200 */
+        --distance-medium:    16px; /* cell.semantic.motion.distance.medium    = scale.400 */
+        --distance-long:      24px; /* cell.semantic.motion.distance.long      = scale.600 */
+        --distance-extralong: 32px; /* cell.semantic.motion.distance.extralong = scale.800 */
+
+        /* Brand */
+        --color-fill:    #F66336;
+        --color-neutral: #3A444D;
+        --color-bg:      #ffffff;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        background: #f5f5f5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 32px;
+        min-height: 100vh;
+        font-family: -apple-system, "Pretendard JP Variable", "Pretendard Variable", sans-serif;
+      }
+
+      h2 {
+        font-size: 12px;
+        color: #999;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      .card {
+        background: var(--color-bg);
+        border-radius: 16px;
+        padding: 24px 32px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.07);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        align-items: flex-start;
+      }
+
+      .row-label {
+        font-size: 11px;
+        color: #aaa;
+        margin-bottom: 4px;
+      }
+
+      /* ── Like Button ── */
+      .like-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        padding: 4px;
+        color: var(--color-neutral);
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        overflow: visible; /* 하트 burst 클리핑 방지 */
+      }
+
+      /* 아이콘 + 버스트를 감싸는 positioning context */
+      .icon-area {
+        position: relative;
+        flex-shrink: 0;
+        overflow: visible;
+      }
+
+      .like-btn.size-sm .icon-area { width: 20px; height: 20px; }
+      .like-btn.size-md .icon-area { width: 24px; height: 24px; }
+
+      .icon-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        will-change: transform;
+        overflow: visible;
+      }
+
+      .icon-wrap svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        overflow: visible;
+      }
+
+      /* ── Counter ── */
+      .count-wrap {
+        display: inline-flex;
+        align-items: baseline;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-neutral);
+      }
+
+      .like-btn.size-md .count-wrap { font-size: 14px; font-weight: 500; }
+      .like-btn.size-sm .count-wrap { font-size: 13px; font-weight: 500; }
+
+      /* liked 상태: 전체 텍스트 semibold */
+      .like-btn.liked .count-wrap { font-weight: 600; }
+
+      .count-prefix { display: inline; }
+
+      /* 마지막 글자 슬롯 */
+      .digit-slot {
+        display: inline-block;
+        overflow: hidden;
+        position: relative;
+        height: 1.25em;
+        line-height: 1.25em;
+        vertical-align: bottom;
+      }
+
+      .digit-current,
+      .digit-entering {
+        display: block;
+        white-space: nowrap;
+      }
+
+      .digit-entering {
+        position: absolute;
+        left: 0;
+        top: 100%;
+        width: 100%;
+        text-align: left;
+      }
+
+      /* ── Burst hearts ── */
+      /*
+       * .burst는 .icon-area(= 아이콘 크기)에 absolute로 붙지만
+       * overflow: visible이므로 위쪽으로 자유롭게 튀어나올 수 있음.
+       * 하트는 아이콘 상단을 넘어 ~40px 위까지 날아가다 opacity 0으로 자연 소멸.
+       */
+      .burst {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: visible;
+      }
+
+      .burst-heart {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      .burst-heart svg { display: block; }
+
+      /*
+       * 뿅뿅뿅 — Figma 기준 하트 3개 (24px/100%, 16px/50%, 12px/20%)
+       * 각 하트는 Web Animations API로 개별 x-drift를 주입해 자연스럽게 흩어짐
+       * 아이콘 중앙에서 최대 48px 상승, 서로 다른 방향으로 퍼지며 소멸
+       */
+    </style>
+  </head>
+  <body>
+    <h2>LikeButton · Heart Micro Interaction</h2>
+    <div class="card">
+      <div>
+        <div class="row-label">MD (24px)</div>
+        <button class="like-btn size-md" data-count="1524" type="button">
+          <span class="icon-area">
+            <span class="icon-wrap">
+              <svg viewBox="0 0 20 17.9177" fill="none" aria-hidden="true">
+                <path class="heart-path" />
+              </svg>
+            </span>
+            <span class="burst" aria-hidden="true"></span>
+          </span>
+          <span class="count-wrap">
+            <span class="count-prefix"></span><span class="digit-slot"><span class="digit-current"></span></span>
+          </span>
+        </button>
+      </div>
+      <div>
+        <div class="row-label">SM (20px)</div>
+        <button class="like-btn size-sm" data-count="1524" type="button">
+          <span class="icon-area">
+            <span class="icon-wrap">
+              <svg viewBox="0 0 20 17.9177" fill="none" aria-hidden="true">
+                <path class="heart-path" />
+              </svg>
+            </span>
+            <span class="burst" aria-hidden="true"></span>
+          </span>
+          <span class="count-wrap">
+            <span class="count-prefix"></span><span class="digit-slot"><span class="digit-current"></span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // ── icon paths (cell-design, Figma node 7329:187339 / 187460) ────────
+      const PATH_OUTLINE = "M18 6.4039C18 6.18714 17.9924 5.96819 17.9785 5.74961C17.8234 3.31698 15.6585 1.55949 13.6387 2.11191C12.9352 2.30433 12.2385 2.82292 11.6758 3.37168C11.4047 3.63599 11.1857 3.88707 11.0352 4.0709C10.9604 4.16225 10.9032 4.23571 10.8662 4.28476C10.8479 4.30908 10.8343 4.32734 10.8262 4.33847C10.8221 4.34402 10.8197 4.34833 10.8184 4.35019L10.8174 4.35117V4.35019H10.8184C10.6316 4.61584 10.3267 4.77427 10.002 4.775C9.67719 4.77563 9.3725 4.618 9.18457 4.35312L9.17578 4.34238C9.16754 4.33114 9.15447 4.31234 9.13574 4.28769C9.09822 4.23829 9.0406 4.16382 8.96484 4.07187C8.81266 3.88718 8.59094 3.63582 8.31836 3.3707C7.75163 2.81951 7.05533 2.30175 6.36133 2.11191C4.34152 1.55948 2.17651 3.31698 2.02148 5.74961C2.00757 5.9682 2 6.18714 2 6.4039C2.00003 7.96121 2.95017 9.43723 3.97461 10.5143C4.92463 11.513 6.56522 12.9044 8.00488 14.0719C8.71739 14.6497 9.36888 15.1632 9.8418 15.5318C9.89686 15.5747 9.94998 15.6151 10 15.6539C10.05 15.6151 10.1031 15.5747 10.1582 15.5318C10.6311 15.1632 11.2826 14.6497 11.9951 14.0719C13.4348 12.9044 15.0754 11.513 16.0254 10.5143C17.0852 9.40001 18 7.96338 18 6.4039ZM20 6.4039C20 8.72805 18.6647 10.6409 17.4746 11.8922C16.4247 12.996 14.6901 14.4617 13.2549 15.6256C12.5301 16.2134 11.8688 16.7347 11.3887 17.109C11.1485 17.2962 10.9527 17.4473 10.8174 17.5514C10.75 17.6032 10.6971 17.643 10.6611 17.6705C10.6431 17.6843 10.6295 17.6956 10.6201 17.7027C10.6155 17.7062 10.6118 17.7087 10.6094 17.7105L10.6064 17.7125L10.6055 17.7135C10.2926 17.9513 9.87435 17.9815 9.53516 17.8033L9.39453 17.7135L9.39062 17.7105C9.38818 17.7087 9.38447 17.7062 9.37988 17.7027C9.3705 17.6956 9.35686 17.6843 9.33887 17.6705C9.30293 17.643 9.25003 17.6032 9.18262 17.5514C9.04728 17.4473 8.85154 17.2962 8.61133 17.109C8.13116 16.7347 7.46992 16.2134 6.74512 15.6256C5.30987 14.4617 3.57534 12.996 2.52539 11.8922C1.37575 10.6835 5.21222e-05 8.73022 0 6.4039C3.35926e-06 6.14107 0.00903487 5.87967 0.0253906 5.62265C0.238304 2.27986 3.32632 -0.791059 6.88867 0.1832C8.06965 0.506208 9.06089 1.30298 9.71289 1.93711C9.81381 2.03527 9.90844 2.13209 9.99707 2.22519C10.0849 2.13258 10.1792 2.03667 10.2793 1.93906C10.9309 1.30369 11.9223 0.508415 13.1113 0.1832C16.6737 -0.791044 19.7617 2.27989 19.9746 5.62265C19.991 5.87967 20 6.14106 20 6.4039Z";
+
+      const PATH_FILL = "M20 6.4039C20 8.72805 18.6647 10.6409 17.4746 11.8922C16.4247 12.996 14.6901 14.4617 13.2549 15.6256C12.5301 16.2134 11.8688 16.7347 11.3887 17.109C11.1485 17.2962 10.9527 17.4473 10.8174 17.5514C10.75 17.6032 10.6971 17.643 10.6611 17.6705C10.6431 17.6843 10.6295 17.6956 10.6201 17.7027C10.6155 17.7062 10.6118 17.7087 10.6094 17.7105L10.6064 17.7125L10.6055 17.7135C10.2926 17.9513 9.87435 17.9815 9.53516 17.8033L9.39453 17.7135L9.39062 17.7105C9.38818 17.7087 9.38447 17.7062 9.37988 17.7027C9.3705 17.6956 9.35686 17.6843 9.33887 17.6705C9.30293 17.643 9.25003 17.6032 9.18262 17.5514C9.04728 17.4473 8.85154 17.2962 8.61133 17.109C8.13116 16.7347 7.46992 16.2134 6.74512 15.6256C5.30987 14.4617 3.57534 12.996 2.52539 11.8922C1.37575 10.6835 5.21222e-05 8.73022 0 6.4039C3.35926e-06 6.14107 0.00903487 5.87967 0.0253906 5.62265C0.238304 2.27986 3.32632 -0.791059 6.88867 0.1832C8.06965 0.506208 9.06089 1.30298 9.71289 1.93711C9.81381 2.03527 9.90844 2.13209 9.99707 2.22519C10.0849 2.13258 10.1792 2.03667 10.2793 1.93906C10.9309 1.30369 11.9223 0.508415 13.1113 0.1832C16.6737 -0.791044 19.7617 2.27989 19.9746 5.62265C19.991 5.87967 20 6.14106 20 6.4039Z";
+
+      // 뿅뿅뿅: size / peak opacity / stagger(short2=100ms) / x-drift
+      // 하트 3개가 서로 다른 방향으로 흩어져서 자연스러운 burst 연출
+      const BURST_HEARTS = [
+        { size: 24, peak: 1.0, delay:   0, tx:  3 },  // 중앙, 살짝 우상향
+        { size: 16, peak: 0.5, delay: 100, tx: 11 },  // 우측으로 퍼짐
+        { size: 12, peak: 0.2, delay: 200, tx: -8 },  // 좌측으로 퍼짐
+      ];
+
+      function fmt(n) { return n.toLocaleString("en-US"); }
+
+      function splitCount(n) {
+        const s = fmt(n);
+        return { prefix: s.slice(0, -1), digit: s.slice(-1) };
+      }
+
+      function initCountDisplay(btn) {
+        const count = parseInt(btn.dataset.count, 10);
+        const { prefix, digit } = splitCount(count);
+        btn.querySelector(".count-prefix").textContent = prefix;
+        btn.querySelector(".digit-current").textContent = digit;
+      }
+
+      function animateDigitSlot(btn, toCount, direction) {
+        const prefixEl  = btn.querySelector(".count-prefix");
+        const slotEl    = btn.querySelector(".digit-slot");
+        const currentEl = slotEl.querySelector(".digit-current");
+        const { prefix: newPrefix, digit: newDigit } = splitCount(toCount);
+
+        prefixEl.textContent = newPrefix;
+
+        const entering = document.createElement("span");
+        entering.className = "digit-entering";
+        entering.textContent = newDigit;
+        slotEl.appendChild(entering);
+
+        const moveDir    = direction === "up" ? "-100%" : "100%";
+        const enterStart = direction === "up" ? "0%"    : "-200%";
+        const enterEnd   = direction === "up" ? "-100%" : "-100%";
+
+        // exit: standard easing (대부분의 UI 전환)
+        currentEl.animate(
+          [{ transform: "translateY(0)" }, { transform: `translateY(${moveDir})` }],
+          { duration: 200, easing: "cubic-bezier(0.3, 0, 0, 1)", fill: "forwards" }
+        );
+
+        // enter: enter.subtle easing
+        const anim = entering.animate(
+          [{ transform: `translateY(${enterStart})` }, { transform: `translateY(${enterEnd})` }],
+          { duration: 200, easing: "cubic-bezier(0, 0, 0.7, 1)", fill: "forwards" }
+        );
+
+        anim.onfinish = () => {
+          currentEl.textContent     = newDigit;
+          currentEl.style.transform = "";
+          entering.remove();
+        };
+      }
+
+      function fireBurst(burstEl) {
+        burstEl.innerHTML = "";
+        BURST_HEARTS.forEach(({ size, peak, delay, tx }) => {
+          const el = document.createElement("span");
+          el.className    = "burst-heart";
+          el.style.width  = size + "px";
+          el.style.height = size + "px";
+          /* 아이콘 중앙(top:50%, left:50%)에서 하트 중앙 정렬 */
+          el.style.marginLeft = -(size / 2) + "px";
+          el.style.marginTop  = -(size / 2) + "px";
+          el.innerHTML = `<svg viewBox="0 0 20 17.9177" fill="none" width="${size}" height="${size}"><path d="${PATH_FILL}" fill="#F66336"/></svg>`;
+          burstEl.appendChild(el);
+
+          /* Web Animations API: 각 하트마다 개별 x-drift 경로 */
+          el.animate([
+            { offset: 0,    opacity: 0,           transform: `translate(0px, 0px) scale(1.0)`                 },
+            { offset: 0.10, opacity: peak,         transform: `translate(${tx * 0.1}px, -6px) scale(1.05)`    },
+            { offset: 0.45, opacity: peak * 0.55,  transform: `translate(${tx * 0.5}px, -22px) scale(0.70)`   },
+            { offset: 0.72, opacity: peak * 0.2,   transform: `translate(${tx * 0.85}px, -34px) scale(0.50)`  },
+            { offset: 1,    opacity: 0,            transform: `translate(${tx}px, -48px) scale(0.35)`         },
+          ], {
+            duration: 550,
+            easing: "ease-out",
+            delay,
+            fill: "both",
+          });
+        });
+      }
+
+      function initButton(btn) {
+        const heartPath = btn.querySelector(".heart-path");
+        const burstEl   = btn.querySelector(".burst");
+        const iconArea  = btn.querySelector(".icon-area");
+        const iconWrap  = btn.querySelector(".icon-wrap");
+
+        let liked     = false;
+        let count     = parseInt(btn.dataset.count, 10);
+        let animating = false;
+
+        heartPath.setAttribute("d", PATH_OUTLINE);
+        heartPath.setAttribute("fill", "#3A444D");
+        initCountDisplay(btn);
+
+        btn.addEventListener("click", () => {
+          if (animating) return;
+          animating = true;
+
+          liked = !liked;
+          if (liked) count++; else count--;
+
+          // ① press-down: short1(50ms) + linear
+          iconWrap.animate(
+            [{ transform: "scale(1)" }, { transform: "scale(0.85)" }],
+            { duration: 50, easing: "cubic-bezier(0,0,1,1)", fill: "forwards" }
+          ).onfinish = () => {
+
+            // ② icon 교체
+            heartPath.setAttribute("d", liked ? PATH_FILL : PATH_OUTLINE);
+            heartPath.setAttribute("fill", liked ? "#F66336" : "#3A444D");
+
+            if (liked) fireBurst(burstEl);
+
+            // ③ bounce: medium1(300ms) + bounce easing (like) / standard (unlike)
+            const bounceEasing = liked
+              ? "cubic-bezier(0.2, 0, 0, 1.25)"  /* bounce */
+              : "cubic-bezier(0.3, 0, 0, 1)";     /* standard */
+            const toScale = liked ? 1.18 : 1.0;
+
+            const bounce = iconWrap.animate(
+              [{ transform: "scale(0.85)" }, { transform: `scale(${toScale})` }],
+              { duration: 300, easing: bounceEasing, fill: "forwards" }
+            );
+
+            // ④ counter: weight class + 슬롯 (short1 후)
+            setTimeout(() => {
+              btn.classList.toggle("liked", liked);
+              animateDigitSlot(btn, count, liked ? "up" : "down");
+            }, 50);
+
+            if (liked) {
+              // 오버슈트 후 short3(150ms) + standard로 안착
+              bounce.onfinish = () => {
+                iconWrap.animate(
+                  [{ transform: `scale(${toScale})` }, { transform: "scale(1)" }],
+                  { duration: 150, easing: "cubic-bezier(0.3,0,0,1)", fill: "forwards" }
+                ).onfinish = () => {
+                  iconWrap.style.transform = "";
+                  animating = false;
+                };
+              };
+            } else {
+              bounce.onfinish = () => {
+                iconWrap.style.transform = "";
+                animating = false;
+              };
+            }
+          };
+        });
+      }
+
+      document.querySelectorAll(".like-btn").forEach(initButton);
+    </script>
+  </body>
+</html>
